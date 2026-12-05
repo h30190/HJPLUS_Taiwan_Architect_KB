@@ -167,7 +167,9 @@ metadata:
 - [智慧建築評估手冊2024年版](https://www.abri.gov.tw/News_Content.aspx?n=20916&s=322421)
 - [台灣建築中心－智慧建築標章相關規定下載](https://ib.tabc.org.tw/modules/filelist/main/flist/1)
 - [社團法人台灣智慧建築協會（TIBA）](https://www.tiba.org.tw/)
-- [台灣資通產業標準協會（TAICS）出版資訊－TAICS TS-0054 智慧建築資料交換互通標準及測試規範](https://www.taics.org.tw/Publishing.aspx?p=4)
+- [TAICS TS-0022 v2.0 智慧建築能源管理系統資料格式標準（2021-05-03，PDF）](https://storage.googleapis.com/tibacloud-index/medias/243/20210503_TAICS-TS-0022-v2.0-%E6%99%BA%E6%85%A7%E5%BB%BA%E7%AF%89%E8%83%BD%E6%BA%90%E7%AE%A1%E7%90%86%E7%B3%BB%E7%B5%B1%E8%B3%87%E6%96%99%E6%A0%BC%E5%BC%8F%E6%A8%99%E6%BA%96.pdf)：適用於能源管理系統中，主要系統整合平台（MSI）與單元子系統整合平台（ESI）之間的資料交換，涵蓋電力、空調、照明、給排水、環境資訊、再生能源、動力等子系統。
+- [TAICS TS-0042 v1.0 智慧建築設施管理系統資料格式標準及測試規範（2022-02-17，PDF）](https://storage.googleapis.com/tibacloud-index/medias/244/20220217_TAICS-TS-0042-v1.0-%E6%99%BA%E6%85%A7%E5%BB%BA%E7%AF%89%E8%A8%AD%E6%96%BD%E7%AE%A1%E7%90%86%E7%B3%BB%E7%B5%B1%E8%B3%87%E6%96%99%E6%A0%BC%E5%BC%8F%E6%A8%99%E6%BA%96%E5%8F%8A%E6%B8%AC%E8%A9%A6%E8%A6%8F%E7%AF%84.pdf)：適用於各建物設施管理系統（ESI）與整合管理平台（MSI）之間的資料交換，含資料格式、應用程式介面（API）及測試規範。
+- [TAICS TS-0054 v1.0 智慧建築資料交換互通標準及測試規範（2023-08-31，網路版 PDF）](https://storage.googleapis.com/tibacloud-index/medias/242/20230904_%EF%BC%88%E7%B6%B2%E8%B7%AF%E7%89%88%EF%BC%89TAICS-TS-0054-v1.0-%E6%99%BA%E6%85%A7%E5%BB%BA%E7%AF%89%E8%B3%87%E6%96%99%E4%BA%A4%E6%8F%9B%E4%BA%92%E9%80%9A%E6%A8%99%E6%BA%96%E5%8F%8A%E6%B8%AC%E8%A9%A6%E8%A6%8F%E7%AF%84_20230831.pdf)：規範機器端向雲端（M2C）與雲端向第三方應用（C2A）的資料交換應用程式介面（API）及其驗證測試。
 
 ## MCP Tool Integration
 - 查詢智慧建築法規：`taiwan-building-code_search_building_code(query: "智慧建築")`
