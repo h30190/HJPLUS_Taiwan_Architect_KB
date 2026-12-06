@@ -155,8 +155,11 @@ def check_counts():
 
 # ── 執行 ─────────────────────────────────────────────────────────────────
 def changed_files(base):
-    r = subprocess.run(["git", "diff", "--name-only", "--diff-filter=ACMR", base + "...HEAD"],
-                       capture_output=True, text=True, cwd=ROOT)
+    # core.quotepath=false 避免中文路徑被 git 八進位跳脫加引號，導致 p.exists() 誤判而漏檢
+    r = subprocess.run(
+        ["git", "-c", "core.quotepath=false", "diff", "--name-only", "--diff-filter=ACMR", base + "...HEAD"],
+        capture_output=True, text=True, encoding="utf-8", cwd=ROOT,
+    )
     if r.returncode != 0:
         return None
     out = []
