@@ -588,6 +588,14 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .kb-view-toggle button.active,
 .kb-view-toggle button.active:hover { background: var(--ink); color: #fff; }
 
+.kb-graph-wrap {
+  border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+  background: #0f172a; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+.kb-graph-frame {
+  display: block; width: 100%; height: 76vh; min-height: 620px; border: 0;
+}
+
 .kb-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
 
 /* 手機上這排篩選 chip 有三組、攤開約 150px 高，而工具列是 sticky 的，

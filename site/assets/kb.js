@@ -34,7 +34,8 @@
     count: document.getElementById('kbCount'),
     sort: document.getElementById('kbSort'),
     viewCard: document.getElementById('kbViewCard'),
-    viewTable: document.getElementById('kbViewTable')
+    viewTable: document.getElementById('kbViewTable'),
+    viewGraph: document.getElementById('kbViewGraph')
   };
 
   var FLAGS = {
@@ -160,6 +161,17 @@
   }
 
   function renderResults() {
+    if (state.view === 'graph') {
+      el.count.innerHTML = 'OKF v0.3 互動知識圖譜（點選節點檢視詳情與反向引用 · ' +
+        '<a href="../graph/index.html" target="_blank" rel="noopener">新分頁全螢幕開啟 ↗</a>）';
+      if (!el.results.querySelector('.kb-graph-wrap')) {
+        el.results.innerHTML = '<div class="kb-graph-wrap">' +
+          '<iframe class="kb-graph-frame" src="../graph/index.html?embed=1" title="OKF v0.3 互動知識圖譜"></iframe>' +
+          '</div>';
+      }
+      return;
+    }
+
     var list = DATA.entries.filter(match).sort(SORTS[state.sort] || SORTS.category);
 
     el.count.innerHTML = '共 <strong>' + list.length + '</strong> 筆' +
@@ -316,11 +328,13 @@
     el.sort.addEventListener('change', function () { state.sort = el.sort.value; update(); });
     el.viewCard.addEventListener('click', function () { state.view = 'card'; update(); });
     el.viewTable.addEventListener('click', function () { state.view = 'table'; update(); });
+    if (el.viewGraph) el.viewGraph.addEventListener('click', function () { state.view = 'graph'; update(); });
   }
 
   function update() {
     el.viewCard.classList.toggle('active', state.view === 'card');
     el.viewTable.classList.toggle('active', state.view === 'table');
+    if (el.viewGraph) el.viewGraph.classList.toggle('active', state.view === 'graph');
     el.sort.value = state.sort;
     renderFilters();
     renderResults();

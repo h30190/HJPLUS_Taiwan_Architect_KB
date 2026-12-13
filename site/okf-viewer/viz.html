@@ -87,6 +87,10 @@
 </main>
 
 <script>
+if (new URLSearchParams(location.search).get('embed') === '1') {
+  var bl = document.querySelector('.back-link');
+  if (bl) bl.remove();
+}
 window.BUNDLE_NAME = __BUNDLE_NAME__;
 window.BUNDLE = __BUNDLE_DATA__;
 </script>
