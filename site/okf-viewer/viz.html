@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<!--
+  Copyright 2026 Google LLC
+  Adapted from https://github.com/open-knowledge-format/open-knowledge-format (OKF v0.3)
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知識圖譜（OKF v0.3）— 台灣AEC(建築x工程x營造)產業技能開源知識庫</title>
+<script src="https://cdn.jsdelivr.net/npm/cytoscape@3.28.1/dist/cytoscape.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>
+<style>
+/*__VIZ_CSS__*/
+.back-link {
+  color: #38bdf8;
+  text-decoration: none;
+  font-size: 13px;
+  margin-right: 10px;
+  white-space: nowrap;
+}
+.back-link:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<header>
+  <div class="title">
+    <a class="back-link" href="../kb/index.html">← 返回知識庫</a>
+    <strong id="bundle-name"></strong>
+    <span class="muted">OKF v0.3 bundle</span>
+  </div>
+  <div class="controls">
+    <input id="search" type="search" placeholder="搜尋標題 / ID / 標籤…">
+    <select id="filter-type">
+      <option value="">全部型別</option>
+    </select>
+    <select id="layout">
+      <option value="cose">cose (力導向)</option>
+      <option value="concentric">concentric (同心圓)</option>
+      <option value="breadthfirst">breadth-first (階層)</option>
+      <option value="circle">circle (環狀)</option>
+      <option value="grid">grid (格狀)</option>
+    </select>
+    <button id="reset">重設視角</button>
+  </div>
+</header>
+
+<main>
+  <section id="graph"></section>
+  <section id="detail">
+    <div id="detail-empty" class="muted">點選任一節點即可檢視 OKF 後設資料、內文與反向引用。</div>
+    <article id="detail-content" hidden>
+      <header class="detail-header">
+        <span class="type-chip" id="detail-type"></span>
+        <h1 id="detail-title"></h1>
+        <div class="muted" id="detail-id"></div>
+      </header>
+      <div class="badges" id="detail-badges"></div>
+      <dl class="frontmatter">
+        <dt>Description</dt><dd id="detail-description"></dd>
+        <dt>Resource</dt><dd id="detail-resource"></dd>
+        <dt>Tags</dt><dd id="detail-tags"></dd>
+        <dt>Generated</dt><dd id="detail-generated"></dd>
+        <dt>Verified</dt><dd id="detail-verified"></dd>
+        <dt>Sources</dt><dd id="detail-sources"></dd>
+      </dl>
+      <hr>
+      <div id="detail-body"></div>
+      <section id="detail-backlinks" hidden>
+        <h2>Cited by（被引用）</h2>
+        <ul id="backlinks-list"></ul>
+      </section>
+    </article>
+  </section>
+</main>
+
+<script>
+window.BUNDLE_NAME = __BUNDLE_NAME__;
+window.BUNDLE = __BUNDLE_DATA__;
+</script>
+<script>
+/*__VIZ_JS__*/
+</script>
+</body>
+</html>

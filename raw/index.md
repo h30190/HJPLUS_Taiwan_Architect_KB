@@ -1,5 +1,8 @@
 ---
-okf_version: "0.2"
+okf_version: "0.3"
+title: "Taiwan Architect Knowledge Base"
+description: "Open-source Taiwan AEC (Architecture, Engineering, Construction) knowledge base covering building codes, permits, building performance, construction materials, public works, and consulting methodology."
+license: "CC-BY-SA-4.0"
 ---
 
 # Taiwan Architect Knowledge Base

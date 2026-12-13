@@ -25,6 +25,8 @@
 <details>
 <summary>點開查看近期已合併的 PR（感謝所有貢獻者！）</summary>
 
+- **2026-12-13** 📦 全庫升級至 **Open Knowledge Format (OKF) v0.3**，同步更新驗證器、`raw/index.md` bundle metadata、GitHub Pages `.io` 品質頁，並導入 OKF 官方互動知識圖譜檢視器（`/graph/`）
+- **2026-12-13** ♿ 新增無障礙浴室扶手設計檢討技能（《建築物無障礙設施設計規範》§606 淋浴間扶手／沐浴椅／高低求助鈴、§207 扶手管徑與壁面淨距 $\ge 5\text{ cm}$、實務預埋鋼板補強與使照竣工勘驗陷阱）([#81](https://github.com/h30190/HJPLUS_Taiwan_Architect_KB/pull/81) by @CWLin0518)
 - **2026-12-06** 🏢 智慧建築標章補充 TAICS 資料格式標準三份 PDF 直連（TS-0022 v2.0、TS-0042 v1.0、TS-0054 v1.0），含各標準適用範圍與 TS-0033 測試規範參照 ([#82](https://github.com/h30190/HJPLUS_Taiwan_Architect_KB/pull/82) by @Jen666-Tw)
 - **2026-10-06** ☀️ 新增採光通風檢討技能（§41 採光面積比 1/5、1/8 與地板以上 75 公分不計入，§42 有效採光補正，§43 通風開口 5%、廚房 1/10 且不得小於 0.8 m²，§44 自然通風設備，設備編 §100–106 機械通風量；§42 附件圖與未列分區列入 To Verify）([#78](https://github.com/h30190/HJPLUS_Taiwan_Architect_KB/pull/78) by @Archwiz-boss)
 - **2026-10-06** 🗂️ 新增建管資料交換工具四技能（舊式案件交換格式、保真資料儲存模型、書表與資料群組對照、代碼字典快照治理），並同步 `SECTION_CLASS` ([#77](https://github.com/h30190/HJPLUS_Taiwan_Architect_KB/pull/77) by @Archwiz-boss)
@@ -127,7 +129,7 @@ Archicad、Revit 等 BIM 及設計工具技能
 <!-- COUNT:summary -->
 | **A 類通用技能** | 11 個 | 國際通用標準，無需台灣適配 | AI + 人類直接使用 |
 | **B 類適配技能** | 10 個 | 國際規範→台灣適配，保留 TODO 注記 | 國際→台灣雙向支援 |
-| **C 類台灣法規技能** | 74 個 | 完全台灣法規，MCP 工具對接 | 台灣法規本位，官方對接 |
+| **C 類台灣法規技能** | 75 個 | 完全台灣法規，MCP 工具對接 | 台灣法規本位，官方對接 |
 
 ---
 

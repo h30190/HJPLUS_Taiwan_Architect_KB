@@ -181,11 +181,11 @@ Precedents: #47 (TABC HTML and database excluded, `Setup` section added), #57 (t
 returned through a branch merge and was rejected again), #38 (vendor catalog PDF replaced by the
 manufacturer's official URL).
 
-## OKF v0.2 — Bundle Conventions
+## OKF v0.3 — Bundle Conventions
 
-`raw/` is an [Open Knowledge Format (OKF) v0.2](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md)
-bundle. OKF is Google's open format for agent-readable knowledge; this project
-adopts its concept/index/log structure so agents can discover content
+`raw/` is an [Open Knowledge Format (OKF) v0.3](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md)
+bundle. OKF is an open, vendor-neutral format for agent-readable knowledge; this
+project adopts its concept/index/log structure so agents can discover content
 progressively instead of scanning every file.
 
 Run `python scripts/validate_okf.py` after any structural change. It checks
@@ -193,22 +193,23 @@ everything in this section and exits non-zero on error.
 
 ### Concept documents and `type`
 
-OKF §11 requires every non-reserved `.md` to carry frontmatter with a non-empty
-`type`. `index.md` and `log.md` are reserved filenames and carry none.
+OKF §3.2 defines a **concept** as a non-reserved `.md` file whose frontmatter
+contains a non-empty `type`. `index.md` and `log.md` are reserved filenames and
+are never concepts.
 
 | File | `type` value | Notes |
 |------|-------------|-------|
 | `SKILL.md` | `Skill` | Matches the value used in OKF's own reference bundles |
 | `domain.md` | `Knowledge Entry` | Plus `title` copied from the document's `# H1` |
-| `index.md` | — | Reserved (§8) |
-| `log.md` | — | Reserved (§9) |
+| `index.md` | — | Reserved (§8); bundle-root `raw/index.md` carries bundle metadata (§8.1) |
+| `log.md` | — | Reserved (§9); carries no frontmatter |
 | Other loose `.md` (e.g. under `references/`) | `Reference` | Supporting material that is not itself a skill |
-| `README.md` | — | **Deliberate deviation**, see below |
+| `README.md` | — | Non-concept navigation file; conformant under OKF v0.3 §3.2 |
 
 **`README.md` is exempt.** READMEs are human-facing GitHub navigation; adding
 frontmatter would render a metadata table above every page for no agent benefit.
-§11 forbids consumers from rejecting a bundle over missing fields, so the bundle
-stays usable.
+Under OKF v0.3 §3.2 & §11.1, `.md` files without frontmatter or `type` are
+explicitly skipped as non-concepts and do not affect bundle conformance.
 
 There is no central OKF type registry: producers pick descriptive values and
 consumers must tolerate unknown ones. Do not invent new types without adding
@@ -277,7 +278,7 @@ readers browsing GitHub and may be stale or incomplete.
 | Directory contains **2+** subdirectories or skills | ✅ Yes |
 | Directory IS a knowledge entry (has `domain.md`) | ❌ No |
 | Directory IS a skill directory (has `SKILL.md`) | ❌ No |
-| `raw/` (bundle root) | ✅ Yes (with `okf_version: "0.2"`) |
+| `raw/` (bundle root) | ✅ Yes (with `okf_version: "0.3"`, `title`, `description`, `license`) |
 
 Rule of thumb: **If a directory holds multiple things, it gets an index. If it IS one thing, it doesn't.**
 
@@ -296,7 +297,7 @@ Rule of thumb: **If a directory holds multiple things, it gets an index. If it I
 * [Planned directory](path/) - Brief description
 ```
 
-- No frontmatter on subdirectory index.md (only `raw/index.md` may have `okf_version`)
+- No frontmatter on subdirectory index.md (only `raw/index.md` may carry bundle metadata per §8.1)
 - Link skills directly to `SKILL.md`
 - Link subdirectories with trailing `/`
 - Do NOT list `domain.md` or `README.md`
@@ -305,9 +306,10 @@ Rule of thumb: **If a directory holds multiple things, it gets an index. If it I
 
 ### Maintenance
 
-- OKF is currently **v0.2** (released 2026-07-24). Revisit this section if the spec updates.
-- v0.2's two breaking changes (`timestamp` → `generated.at`, body `# Citations` →
-  `sources`) never applied here: this bundle never used either legacy field.
+- OKF is currently **v0.3** (moved to `open-knowledge-format/open-knowledge-format`). Revisit this section if the spec updates.
+- v0.3's two breaking changes (bare path fields resolve relative to the file's directory per §6.2; only `verified` events at or after `generated.at` count toward trust tier per §5.3) are fully compatible with this bundle.
+- v0.3 §3.2 formally recognizes non-concept `.md` files without `type` (such as `README.md`), removing our earlier v0.2 deviation note.
+- Deprecated concepts may set `status: deprecated` together with `superseded_by: <relative-or-root-path>` (§5.4).
 
 ## SKILL.md Frontmatter
 ```yaml
@@ -335,7 +337,7 @@ metadata:
 
 | Field | Required | Rules |
 |-------|----------|-------|
-| `type` | **Yes** | Always `Skill` — OKF §11.2, see [OKF v0.2 — Bundle Conventions](#okf-v02--bundle-conventions) |
+| `type` | **Yes** | Always `Skill` — OKF §3.2/§4.1, see [OKF v0.3 — Bundle Conventions](#okf-v03--bundle-conventions) |
 | `name` | Yes | 1-64 chars, lowercase alphanumeric + single hyphens, must match directory name |
 | `description` | Yes | 1-1024 chars, must include trigger scenario |
 | `license` | Optional | License statement |
@@ -343,6 +345,7 @@ metadata:
 | `verified` | Recommended | List of `{ by: human:<handle>, at: <ISO 8601> }` — write one when `metadata.status: verified`; omit entirely for unverified |
 | `sources` | **Yes (new skills)** | Provenance with `id`/`resource`/`title`/`last_modified`; cite in body via `[^id]` footnotes |
 | `status` | Optional | OKF lifecycle: `draft`/`stable`/`deprecated` **only**. Defaults to `stable`. Never `verified`/`unverified` |
+| `superseded_by` | Optional | Path to replacement concept when `status: deprecated` (§5.4, resolved relative to file or `/` bundle root) |
 | `stale_after` | Optional | `YYYY-MM-DD` — only when a real expiry date exists |
 | `metadata.class` | **Yes** | `A`/`B`/`C` — see Skill Classification & Status Metadata |
 | `metadata.status` | Optional | `verified`/`unverified`/`draft` — see Skill Classification & Status Metadata |
@@ -462,7 +465,7 @@ After merging a PR, the maintainer must:
 2. **Update `raw/log.md`** — Add the same change under an ISO 8601 `## YYYY-MM-DD` heading
    (newest first) with an `**Update**` / `**Creation**` / `**Deprecation**` prefix. This is the
    machine-readable twin of step 1 (OKF §9).
-3. **Update parent `index.md`** — If the PR added or removed skills, sync the parent directory's `index.md` `## Skills` list per [OKF v0.2](#indexmd--directory-index).
+3. **Update parent `index.md`** — If the PR added or removed skills, sync the parent directory's `index.md` `## Skills` list per [OKF v0.3](#indexmd--directory-index).
 4. **Run `python scripts/update_readme_counts.py`** to refresh the skill count table (auto-runs via pre-commit hook if configured, but verify the numbers match).
 5. **Run `python scripts/validate_okf.py`** — must report 0 errors. A PR that predates a convention
    will fail here; backfill it in a separate commit rather than reopening the PR (see

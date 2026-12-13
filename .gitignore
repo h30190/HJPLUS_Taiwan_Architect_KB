@@ -23,10 +23,12 @@ wiki/
 outputs/
 
 # 自動產生檔：CI 於部署時重產，不追蹤於 repo
-# data.json  <- scripts/update_landing_page.py
-# kb.json    <- scripts/kb_index.py
+# data.json   <- scripts/update_landing_page.py
+# kb.json     <- scripts/kb_index.py
+# graph/      <- scripts/build_okf_graph.py
 docs/data.json
 docs/kb.json
+docs/graph/
 
 # Python 位元碼快取（執行技能腳本時會自動產生）
 __pycache__/

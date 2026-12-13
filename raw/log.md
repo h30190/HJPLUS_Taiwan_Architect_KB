@@ -4,6 +4,11 @@
 `README.md` 的「最近更新」區塊是同一份歷史的人類閱讀版本。
 兩者都由維護者在合併 PR 後更新，日期標題必須是 ISO 8601 `YYYY-MM-DD`，最新在最上面。
 
+## 2026-12-13
+
+- **Update**: 全庫升級至 **Open Knowledge Format (OKF) v0.3**（對齊獨立組織 `open-knowledge-format/open-knowledge-format` 規格）。`raw/index.md` 升為 `okf_version: "0.3"` 並補齊 §8.1 bundle metadata（`title`/`description`/`license`）；`scripts/validate_okf.py` 支援 `team:` actor（§7）、`superseded_by` 路徑檢查（§5.4/§6.2）與 RFC 3339 `stale_after`；`scripts/kb_index.py` 改為動態讀取 `okf_version`；導入 OKF 官方知識圖譜檢視器（`scripts/build_okf_graph.py` + `site/okf-viewer/`）並同步更新 GitHub Pages `.io` 網站（品質頁升至 v0.3、知識庫頁新增互動圖譜入口 `graph/index.html`）。
+- **Creation**: 新增 `建築法規/無障礙設計/無障礙浴室扶手設計檢討/accessible-bathroom-grab-bars`（[#81](https://github.com/h30190/HJPLUS_Taiwan_Architect_KB/pull/81) by @CWLin0518）——涵蓋《建築物無障礙設施設計規範》§606 淋浴間扶手與配套設施、§207 扶手斷面與壁面淨間隔（依內政部 108.1.4 台內營字第 1070820550 號令修正版原文確認為 $\ge 5\text{ cm}$），並清楚區分法定門檻與實務補強建議；同步更新 `consultation-workflow` 叢集表與 `README.md` 計數（96 技能）。
+
 ## 2026-12-06
 
 - **Update**: 更新 `建築性能/智慧建築/smart-building-label` 參考來源（[#82](https://github.com/h30190/HJPLUS_Taiwan_Architect_KB/pull/82) by @Jen666-Tw）——將原 TAICS 出版資訊頁連結改為三份標準 PDF 直連（TS-0022 v2.0、TS-0042 v1.0、TS-0054 v1.0），並補充適用範圍與 TS-0033 測試規範參照；同步更新 `SKILL.md` 與 `domain.md`。

@@ -236,12 +236,14 @@ def run_generator(script, *extra):
 
 
 def run_data():
-    """Regenerate the two JSON files every page reads at load time.
+    """Regenerate the JSON files and OKF interactive graph viewer.
 
-    kb.json   — 知識庫 index and 資料狀況 dashboard
-    data.json — hero counters, contributor list, 最近更新
+    kb.json           — 知識庫 index and 資料狀況 dashboard
+    data.json         — hero counters, contributor list, 最近更新
+    graph/index.html  — OKF v0.3 interactive knowledge graph viewer
     """
     run_generator("kb_index.py", "-o", str(DOCS / "kb.json"))
+    run_generator("build_okf_graph.py", "--out", str(DOCS / "graph" / "index.html"))
     run_generator("update_landing_page.py")
 
 
@@ -303,6 +305,7 @@ def main():
         if slug not in known:
             print(f"  note: {slug} is not in NAV, so no header tab links to it", file=sys.stderr)
 
+    sitemap_entries.append((page_url("graph"), last_modified(SITE / "okf-viewer" / "viz.html")))
     write_sitemap(sitemap_entries)
     write_robots()
 

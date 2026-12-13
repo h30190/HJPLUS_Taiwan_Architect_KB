@@ -44,6 +44,9 @@ jobs:
       - name: Generate docs/kb.json
         run: python scripts/kb_index.py --stats
 
+      - name: Generate docs/graph/index.html (OKF v0.3 viewer)
+        run: python scripts/build_okf_graph.py
+
       - name: Generate docs/data.json
         run: python scripts/update_landing_page.py --github-stats /tmp/gh-stats.json
 

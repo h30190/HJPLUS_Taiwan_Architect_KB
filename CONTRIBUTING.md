@@ -84,7 +84,7 @@
    - `SKILL.md` 的 `name` 必須與資料夾名稱**完全一致**。
 6. **刪除不需要的子資料夾**：如果技能不需要 `scripts/`、`assets/` 或 `references/`，直接刪掉即可。
 7. **更新父層 `index.md`**：如果上層目錄有 `index.md`，在 `## Skills` 下新增一筆新技能的連結。
-   如果上層目錄還沒有 `index.md` 但已包含多個子條目，請依照 [OKF v0.2](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md) 格式建立一份。
+   如果上層目錄還沒有 `index.md` 但已包含多個子條目，請依照 [OKF v0.3](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md) 格式建立一份。
 
 ### SKILL.md 的 Frontmatter 規則
 
@@ -113,7 +113,7 @@ metadata:
 
 | 欄位 | 規則 |
 |------|------|
-| `type` | **必填**，固定為 `Skill`（OKF v0.2 §11.2 要求每份概念文件都要有 `type`） |
+| `type` | **必填**，固定為 `Skill`（OKF v0.3 §3.2/§4.1 要求每份概念文件都要有 `type`） |
 | `name` | **必填**，1-64 字，小寫英文數字 + 單連字號，不能以 `-` 開頭或結尾，必須與資料夾名稱一致 |
 | `description` | **必填**，1-1024 字，必須包含具體觸發情境，讓 AI 知道何時呼叫此技能 |
 | `sources` | **新技能必填**，每筆需有 `id` 與 `resource`；正文用 `[^id]` 註腳標註是哪一句話引用了它 |

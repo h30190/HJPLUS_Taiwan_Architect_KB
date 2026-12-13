@@ -417,8 +417,15 @@ def main():
     entries = [build_entry(d, s, layout) for d, s, layout in find_pairs()]
     entries.sort(key=lambda e: (e["category"], e["title"]))
 
+    root_idx = RAW / "index.md"
+    okf_version = "0.3"
+    if root_idx.is_file():
+        m = re.search(r'^okf_version\s*:\s*["\']?([^"\'\s]+)', root_idx.read_text(encoding="utf-8"), re.M)
+        if m:
+            okf_version = m.group(1)
+
     payload = {
-        "okfVersion": "0.2",
+        "okfVersion": okf_version,
         "repo": REPO_URL,
         "summary": summarise(entries),
         "entries": entries,

@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Validate the raw/ bundle against Open Knowledge Format (OKF) v0.2.
+"""Validate the raw/ bundle against Open Knowledge Format (OKF) v0.3.
 
-Checks the subset of OKF §8/§9/§11/§12 this repo commits to, plus the
-repo-local conventions layered on top (see AGENTS.md "index.md — OKF
-Directory Index").
+Checks the subset of OKF §3.2/§5/§6/§7/§8/§9/§11/§12 this repo commits to,
+plus the repo-local conventions layered on top (see AGENTS.md "OKF v0.3 —
+Bundle Conventions").
 
-Deliberate deviation: README.md files are human-facing navigation and are
-exempt from the §11 `type` requirement. §11 forbids consumers from rejecting
-a bundle over missing optional fields, so this stays conformant in practice.
+Under OKF v0.3 §3.2, non-reserved `.md` files without frontmatter or `type`
+(such as README.md) are not concepts and do not affect bundle conformance.
 
 Usage:
     python scripts/validate_okf.py          # report and exit 1 on error
@@ -27,7 +26,7 @@ for _stream in (sys.stdout, sys.stderr):
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "raw"
 
-OKF_VERSION = "0.2"
+OKF_VERSION = "0.3"
 RESERVED = {"index.md", "log.md"}
 EXEMPT = {"README.md"}
 
@@ -43,8 +42,11 @@ ADAPTATION_MARKER = "<!-- TODO: Taiwan adaptation needed -->"
 # Planned entries are marked either by a "## Planned" heading or, more often
 # in this repo, inline with （籌備中） in the description.
 PLANNED_INLINE = re.compile(r"籌備中|規劃中|\(planned\)", re.IGNORECASE)
-ACTOR_RE = re.compile(r"^(human:|process:)\S+|^\S+/\S+$")
+ACTOR_RE = re.compile(r"^(human:|process:|team:)\S+|^\S+/\S+$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+TIMESTAMP_RE = re.compile(
+    r"^\d{4}-\d{2}-\d{2}(?:[Tt ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:[Zz]|[+-]\d{2}:\d{2}))?$"
+)
 
 errors = []
 warnings = []
@@ -142,12 +144,18 @@ def check_concept(path, expected_type):
             err(path, f"§5 status {v!r} not one of {sorted(STATUS_VALUES)}")
     if "stale_after" in keys:
         v = keys["stale_after"].strip("\"'")
-        if not DATE_RE.match(v):
-            err(path, f"§5 stale_after {v!r} is not YYYY-MM-DD")
+        if not TIMESTAMP_RE.match(v):
+            err(path, f"§5 stale_after {v!r} is not RFC 3339 date or date-time with offset")
+    if "superseded_by" in keys:
+        target = keys["superseded_by"].strip("\"'")
+        if target and not target.startswith(("http://", "https://")):
+            resolved = (RAW / target.lstrip("/")) if target.startswith("/") else (path.parent / target)
+            if not resolved.exists():
+                err(path, f"§5.4/§6.2 superseded_by target not found: {target}")
     for line in fm:
         m = re.search(r"\bby\s*:\s*([^,}\s]+)", line)
         if m and not ACTOR_RE.match(m.group(1).strip("\"'")):
-            warn(path, f"§7 actor {m.group(1)!r} is not human:/process:/<producer>/<version>")
+            warn(path, f"§7 actor {m.group(1)!r} is not human:/process:/team:/<producer>/<version>")
 
     if path.name == "SKILL.md":
         name = keys.get("name", "").strip("\"'")
