@@ -150,7 +150,7 @@ a { color: inherit; }
   .header-cta { min-height: 44px; display: inline-flex; align-items: center; }
   .nav-toggle { min-width: 44px; min-height: 44px; align-items: center; }
   .chip { min-height: 44px; padding: 10px 15px; }
-  .kb-view-toggle button { min-height: 44px; }
+  .kb-view-toggle button, .kb-view-toggle a { min-height: 44px; }
   .kb-sort { min-height: 44px; }
   .kb-reset { min-height: 44px; padding: 10px 8px; }
   .site-nav a { min-height: 44px; display: flex; align-items: center; }
@@ -576,12 +576,17 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .kb-search.has-value button { display: block; }
 
 .kb-view-toggle { display: flex; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; flex: 0 0 auto; }
-.kb-view-toggle button {
+.kb-view-toggle button,
+.kb-view-toggle a {
   border: 0; background: #fff; cursor: pointer; font: inherit; font-size: 0.8125rem; font-weight: 600;
   color: var(--ink-3); padding: 11px 16px; transition: background .16s, color .16s;
+  display: inline-flex; align-items: center; text-decoration: none; white-space: nowrap;
 }
-.kb-view-toggle button + button { border-left: 1px solid var(--line); }
-.kb-view-toggle button.active { background: var(--ink); color: #fff; }
+.kb-view-toggle button:hover,
+.kb-view-toggle a:hover { color: var(--ink); background: #f5f5f5; }
+.kb-view-toggle > * + * { border-left: 1px solid var(--line); }
+.kb-view-toggle button.active,
+.kb-view-toggle button.active:hover { background: var(--ink); color: #fff; }
 
 .kb-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
 
