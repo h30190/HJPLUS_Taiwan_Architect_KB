@@ -25,7 +25,6 @@ import tempfile
 import os
 import re
 import shutil
-import difflib
 import unicodedata
 from PIL import Image
 from playwright.sync_api import sync_playwright, Page, BrowserContext
@@ -506,6 +505,7 @@ def _ud_find_plan_url(urban_plan_area: str) -> tuple:
     """在 _UD_PLAN_MAP 中找最符合 urban_plan_area 的條目，回傳 (key, url)"""
     if not urban_plan_area:
         return None, None
+    urban_plan_area = _ud_norm(urban_plan_area).replace('台', '臺')   # 圖台有時寫「台中」
     for key, url in _UD_PLAN_MAP.items():
         if urban_plan_area in key or key in urban_plan_area:
             return key, url
@@ -584,175 +584,147 @@ def _ud_norm(s: str) -> str:
     return re.sub(r'[\s　]+', '', s)
 
 
-# 臺中市都市計畫名稱的樣板文字：幾乎每份計畫都有，完全不具辨識力。
-# 必須用「子串移除」而非集合相等比對來排除（詳見 _ud_keywords 說明）。
-_UD_BOILERPLATE = (
-    '土地使用分區管制要點', '土地使用分區管制', '使用分區管制', '土地使用分區',
-    '細部計畫', '主要計畫', '都市計畫', '通盤檢討',
-    '臺中市', '台中市', '變更', '擬定', '修訂', '第一次', '第二次', '第三次',
-)
+# 圖台「細部計畫區」與都發局檔名寫法不同的地方（2026-12-23 用圖台全部 87 個細部計畫區核對）
+_UD_ALIASES = [
+    ('台', '臺'), ('犂', '犁'), ('廍', '部'), ('部份', '部分'), ('921', '九二一'),
+    ('整體開發地區單元', '整體開發單元'), ('新市政專用區', '新市政中心專用區'),
+    ('中清路交流道', '中清交流道'), ('水景地區', '水景里地區'), ('高鐵站區', '高鐵站'),
+    ('原農業區變更為住宅區', '部分農業區為住宅區'),
+    ('烏日文心北屯線計畫-', '配合臺中都會區大眾捷運系統烏日文心北屯線建設計畫-'),
+    ('部子地區(大坑風景區)', '(部子地區)(原大坑風景區部分)'), ('部子地區(臺中)', '部子地區'),
+]
+_UD_TERM_ALIASES = {'工商綜合區': '臺中中港路工商綜合專用區'}
+# 只說明「第幾次檢討、哪種文件」的字，分辨不出是哪一區，不拿來比對
+_UD_GENERIC = re.compile(
+    r'(配合)?第.{1,3}次(專案)?(通盤檢討|變更)書?|第.{1,2}階段|專章|'
+    r'(暨?(修訂|增訂))?土地使用(分區)?管制要點|待確認')
 
 
-def _ud_strip_bp(s: str) -> str:
-    """把樣板文字整串剝掉，只留下真正能辨識計畫的文字"""
-    for bp in _UD_BOILERPLATE:
-        s = s.replace(bp, '')
-    return s
+def _ud_terms(s: str) -> tuple:
+    """把計畫名稱拆成可分辨地區的詞，回傳 (詞的集合, 被截斷的最後一個詞或 None)"""
+    s = _ud_norm(s)
+    s = s[:-4] if s.lower().endswith('.pdf') else s
+    for a, b in (('【', '('), ('〔', '('), ('】', ')'), ('〕', ')')):
+        s = s.replace(a, b)
+    s = re.sub(r'^\d+-\d+(-\d+)?(\(\d+\.\d+\))?\.?', '', s)   # 檔名編號 1-22、4-1(1.1)
+    for a, b in _UD_ALIASES:
+        s = s.replace(a, b)
+    truncated = s.count('(') > s.count(')')
+    terms, last = set(), None
+    for part in re.split(r'[()\-]', s):
+        if _UD_GENERIC.fullmatch(part):
+            continue
+        part = re.sub(r'擴大及變更|變更|擬定|訂正|更正', '', part, count=1) if '計畫' in part else part
+        part = re.sub(r'(風景)?特定區(計畫)?|(都市|細部|主要)計畫|土地使用分區管制要點|[「」]', '', part)
+        part = re.sub(r'^(臺中市|配合)+|(附近地區|地區|附近|部分|案|書)+$', '', part)
+        part = _UD_TERM_ALIASES.get(part, part)
+        last = part or None
+        if part:
+            terms.add(part)
+    return terms, (last if truncated else None)
 
 
-def _ud_keywords(s: str) -> set:
-    """切出「真正能辨識計畫」的關鍵詞集合（已剝除樣板文字）。
-
-    ⚠️ 不能只用 stop 集合做相等比對：_ud_norm 移除空白後，「變更臺中市都市計畫」
-    會黏成單一斷詞，跟 stop 裡任何單詞都不相等，於是被當成有效關鍵字——只要兩份
-    計畫都帶這串樣板文字就會假命中。實測會把「（北屯區洲際地區）」配到
-    「（西屯區水湳經貿園區）」那一份，而且不報錯，使用者拿到的是別的計畫的管制規定。
-    因此樣板詞一律用子串移除，剝完剩不到 2 個字的斷詞直接丟棄（避免「區」這種單字假命中）。
-    """
-    words = set()
-    for w in re.split(r'[\s（）()、，。\-]+', s):
-        w = _ud_strip_bp(w).strip()
-        if len(w) >= 2:
-            words.add(w)
-    return words
-
-
-def _ud_best_pdf(plan_case_name: str, pdf_links: list) -> tuple:
-    """從 pdf_links=[(text, url)] 找最符合 plan_case_name 的，回傳 (text, url, 匹配方式)。
-    匹配方式為「精確」（靠地區識別詞交集命中）或「模糊」（僅靠整串相似度兜底，
-    呼叫端須在報告上標示不確定性）。找不到足夠可信的對應時回傳 (None, None, None)，
-    避免猜錯份數（都發局檔名常被系統截斷、缺右括號，寧可回報「無法確定」
-    也不要靜默下載到錯誤的管制規定）。
-    """
-    if not pdf_links:
-        return None, None, None
-    if len(pdf_links) == 1:
-        return pdf_links[0][0], pdf_links[0][1], "唯一"
-    if not plan_case_name:
-        return None, None, None
-
-    plan_norm = _ud_norm(plan_case_name)
-
-    # 括號內容擷取：容忍缺右括號（檔名被截斷時，抓到字串結尾）
-    def _parens(s: str) -> set:
-        return {p.strip() for p in re.findall(r'[（(]([^）)]*)(?:[）)]|$)', s) if p.strip()}
-
-    def _strip_pdf(s: str) -> str:
-        return s[:-4] if s.lower().endswith('.pdf') else s
-
-    def _cand_parens(text: str, url: str) -> set:
-        # 分開處理 text/url 各自擷取括號，避免其中一邊缺右括號時把另一邊也吃進去
-        fname = _strip_pdf(url.rsplit('/', 1)[-1])
-        return _parens(_ud_norm(_strip_pdf(text))) | _parens(_ud_norm(fname))
-
-    target_parens = _parens(plan_norm)
-
-    def _prefix_overlap(a: set, b: set, min_len: int = 6) -> int:
-        # 都發局檔名常被截斷（如「...捷運機廠」被砍成「...捷運機」），
-        # 用前綴包含比對取代嚴格相等，容忍尾端缺字
-        return sum(
-            1 for t in a for c in b
-            if len(t) >= min_len and len(c) >= min_len and (t.startswith(c) or c.startswith(t))
-        )
-
-    # 1) 括號內容比對（前綴包含，容忍截斷）
-    if target_parens:
-        best_score, best = 0, None
-        for text, url in pdf_links:
-            score = _prefix_overlap(target_parens, _cand_parens(text, url))
-            if score > best_score:
-                best_score, best = score, (text, url)
-        if best_score > 0:
-            return best[0], best[1], "精確"
-
-    # 2) 括號內容拆字（「北屯區洲際地區」→「北屯區」+「洲際地區」）再比對
-    target_subwords: set = set()
-    for paren in target_parens:
-        target_subwords |= _ud_keywords(paren)
-    if target_subwords:
-        best_score, best = 0, None
-        for text, url in pdf_links:
-            cand_text = _ud_norm(_strip_pdf(text)) + ' ' + _ud_norm(_strip_pdf(url.rsplit('/', 1)[-1]))
-            score = len(target_subwords & _ud_keywords(cand_text))
-            if score > best_score:
-                best_score, best = score, (text, url)
-        if best_score > 0:
-            return best[0], best[1], "精確"
-
-    # 3) 整個 plan_case_name 的關鍵字比對
-    target_w = _ud_keywords(plan_norm)
-    best_score, best = 0, None
+def _ud_match(detail_area: str, plan_case_name: str, urban_plan_area: str, pdf_links: list) -> tuple:
+    """找地號適用的管制要點，回傳 (links, 原因)；links 空的＝無法確定，不猜。
+    links 超過一份＝同一細部計畫依範圍分成幾份，都給，由人依基地位置判斷。
+    以圖台「細部計畫區」為主；計畫案名常是歷次變更案的名稱，只用來輔助。"""
+    plan_terms = _ud_terms(re.sub(r'[（(].*', '', urban_plan_area or ''))[0]
+    cands = []
     for text, url in pdf_links:
-        cand_text = _ud_norm(text) + ' ' + _ud_norm(url.rsplit('/', 1)[-1])
-        score = len(target_w & _ud_keywords(cand_text))
-        if score > best_score:
-            best_score, best = score, (text, url)
-    if best_score > 0:
-        return best[0], best[1], "精確"
+        terms, cut = _ud_terms(text)
+        cands.append(((text, url), terms - plan_terms, cut))
 
-    # 4) 檔名被截斷/斷詞完全對不上時的最後手段：模糊相似度比對
-    # （處理都發局 PDF 檔名超長被系統砍尾的情況，如「...捷運機廠」被砍成「...捷運機」）
-    # ⚠️ 相似度必須在「剝除樣板文字後」的字串上計算：臺中市計畫名稱的樣板佔比極高，
-    # 直接比整串會讓毫不相干的兩份計畫也拿到 0.60（實測），門檻形同虛設。
-    plan_core = _ud_strip_bp(plan_norm)
-    best_ratio, best = 0.0, None
-    if len(plan_core) >= 4:
-        for text, url in pdf_links:
-            cand_core = _ud_strip_bp(_ud_norm(text) + _ud_norm(url.rsplit('/', 1)[-1]))
-            ratio = difflib.SequenceMatcher(None, plan_core, cand_core).ratio()
-            if ratio > best_ratio:
-                best_ratio, best = ratio, (text, url)
-    if best and best_ratio >= 0.60:
-        return best[0], best[1], "模糊"
+    def _has(terms, cut, t):
+        return t in terms or bool(cut and len(cut) >= 3 and t.startswith(cut))
 
-    # 完全無法判斷 → 回傳 None，讓呼叫端明確回報「無法確定」而不是亂猜一份
-    return None, None, None
+    case = _ud_terms(plan_case_name)[0] - plan_terms
+    area = _ud_terms(detail_area)[0] - plan_terms
+    if not (detail_area or '').strip():
+        area = _ud_terms(urban_plan_area)[0] - plan_terms   # 例：梨山風景特定區計畫(松茂地區)
+
+    if area:
+        hits = [c for c in cands if all(_has(c[1], c[2], t) for t in area)]
+        if not hits:
+            return [], f"都發局頁面沒有「{(detail_area or urban_plan_area).strip()}」的檔案"
+    else:
+        # 沒有指明細部計畫區：案名完整對到某一份才用；否則用該計畫唯一的通用版
+        hits = []
+        if '細部計畫' in _ud_norm(plan_case_name):
+            hits = [c for c in cands if c[1] and all(any(_has({t}, c[2] if t == c[2] else None, x)
+                                                        for x in case) for t in c[1])]
+        if not hits:
+            # 擬定案指名別的地區、又沒有對應檔案 → 不拿通用版充數（案名含本區名稱的不算別區）
+            if (case and _ud_norm(plan_case_name).startswith('擬定')
+                    and not any(p in c for p in plan_terms for c in case)):
+                return [], f"都發局頁面沒有「{plan_case_name}」的檔案"
+            hits = [c for c in cands if not c[1]]
+            if not hits:
+                return [], "圖台沒有標示細部計畫區，無法判斷適用哪一份"
+
+    # 案名也吻合的優先，再取多餘字詞最少的
+    def _rank(c):
+        extra = [t for t in c[1] if t not in area and t != c[2]]
+        return (len([t for t in extra if t not in case]), -len([t for t in extra if t in case]))
+    top = min(map(_rank, hits))
+    best = [c for c in hits if _rank(c) == top]
+    if len(best) > 1 and not all(re.match(r'\d+-\d+\(\d+\.\d+\)', _ud_norm(c[0][0])) for c in best):
+        return [], "有多份檔案都符合：" + "、".join(c[0][0] for c in best)
+    return [c[0] for c in best], ""
 
 
-def _query_ud_pdf(urban_plan_area: str, plan_case_name: str, save_dir: str) -> dict:
-    """從都發局下載對應的都市計畫土地使用管制 PDF"""
+def _query_ud_pdf(urban_plan_area: str, plan_case_name: str, save_dir: str, detail_area: str = "") -> dict:
+    """從都發局下載對應的都市計畫土地使用管制 PDF（同一細部計畫分成幾份時全部下載）"""
     import urllib.request as _ur
+    from concurrent.futures import ThreadPoolExecutor
     from urllib.parse import urlparse, quote, urlunparse
 
-    def _safe_url(url: str) -> str:
-        """將含中文的 URL 做 percent-encoding，讓 urllib 可以處理。"""
+    def _fetch(url: str) -> bytes:
+        # 網址含中文，先做 percent-encoding，urllib 才能處理
         p = urlparse(url)
-        return urlunparse(p._replace(path=quote(p.path, safe='/'), query=quote(p.query, safe='=&')))
+        safe = urlunparse(p._replace(path=quote(p.path, safe='/'), query=quote(p.query, safe='=&')))
+        req = _ur.Request(safe, headers={"User-Agent": "Mozilla/5.0"})
+        with _ur.urlopen(req, timeout=60) as r:
+            return r.read()
+
+    base = "都市計畫土地使用管制"
+    # 上次查的檔案先改名，免得這次沒查到時，舊檔被當成這次的結果
+    for fn in os.listdir(save_dir):
+        if re.fullmatch(base + r'(_\d+)?\.pdf', fn):
+            os.replace(os.path.join(save_dir, fn), os.path.join(save_dir, "舊檔勿用_" + fn))
 
     matched_key, matched_url = _ud_find_plan_url(urban_plan_area)
     if not matched_url:
-        return {"error": f"找不到對應的都市計畫條目：{urban_plan_area}"}
-    save_path = os.path.join(save_dir, "都市計畫土地使用管制.pdf")
+        return {"error": f"未查到，請人工查（找不到對應的都市計畫：{urban_plan_area}）"}
     if '/media/' in matched_url and matched_url.lower().endswith('.pdf'):
-        req = _ur.Request(_safe_url(matched_url), headers={"User-Agent": "Mozilla/5.0"})
-        with _ur.urlopen(req, timeout=30) as r:
-            with open(save_path, 'wb') as f:
-                f.write(r.read())
-        # 對照表直接指到 PDF，不經檔名比對，屬精確對應
-        return {"PDF路徑": save_path, "匹配計畫": matched_key, "匹配方式": "精確"}
-    pdf_links = _ud_fetch_subpage_pdfs(matched_url)
-    if not pdf_links:
-        return {"error": "子頁面找不到 PDF", "匹配計畫": matched_key}
-    best_text, best_url, match_kind = _ud_best_pdf(plan_case_name, pdf_links)
-    if not best_url:
-        return {"error": "無法從子頁面找到匹配 PDF（子頁面內容與計畫名稱對不上，請人工確認）",
-                "匹配計畫": matched_key}
-    req = _ur.Request(_safe_url(best_url), headers={"User-Agent": "Mozilla/5.0"})
-    with _ur.urlopen(req, timeout=60) as r:
-        with open(save_path, 'wb') as f:
-            f.write(r.read())
-    result = {"PDF路徑": save_path, "匹配計畫": matched_key, "匹配PDF": best_text,
-              "匹配方式": match_kind}
-    if match_kind != "精確":
-        # 靠「唯一一份」或「整串相似度」取得的，不保證是該計畫的管制規定，須提醒人工核對
-        result["匹配提醒"] = f"此份 PDF 以「{match_kind}」方式取得，請核對檔名與計畫名稱是否相符再引用。"
+        links = [(matched_url.rsplit('/', 1)[-1], matched_url)]
+    else:
+        pdf_links = _ud_fetch_subpage_pdfs(matched_url)
+        reason = "都發局頁面抓不到 PDF 清單"
+        links = []
+        if pdf_links:
+            links, reason = _ud_match(detail_area, plan_case_name, urban_plan_area, pdf_links)
+        if not links:
+            return {"error": f"未查到，請人工查（{reason}）{matched_url}", "匹配計畫": matched_key}
+    # 都發局網站慢，同時抓 3 份；全部到齊才存檔，不留下只有一部分的結果
+    with ThreadPoolExecutor(3) as pool:
+        contents = list(pool.map(_fetch, [url for _, url in links]))
+    paths = []
+    for i, data in enumerate(contents, 1):
+        path = os.path.join(save_dir, f"{base}.pdf" if len(links) == 1 else f"{base}_{i}.pdf")
+        with open(path, 'wb') as f:
+            f.write(data)
+        paths.append(path)
+    result = {"PDF路徑": paths[0], "PDF清單": paths, "匹配計畫": matched_key,
+              "匹配PDF": "、".join(t for t, _ in links), "匹配方式": "精確"}
+    if len(links) > 1:
+        result["匹配提醒"] = f"此細部計畫依範圍分成 {len(links)} 份，已全部下載，請依基地位置確認適用哪一份"
     return result
 
 
-def _ud_worker(urban_plan_area: str, plan_case_name: str, save_dir: str, out_file: str):
+def _ud_worker(urban_plan_area: str, plan_case_name: str, save_dir: str, out_file: str, detail_area: str = ""):
     """子程序入口：查都市計畫土地使用管制 PDF"""
     os.makedirs(save_dir, exist_ok=True)
-    result = _query_ud_pdf(urban_plan_area, plan_case_name, save_dir)
+    result = _query_ud_pdf(urban_plan_area, plan_case_name, save_dir, detail_area)
     with open(out_file, "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False)
 
@@ -1108,9 +1080,10 @@ def _query_one(page: Page, district: str, section_name: str, section_code: str, 
                     }};
                     const [cx, cy] = toM(twd97x, twd97y);
                     const offsets = [[0,0],[15,0],[-15,0],[0,15],[0,-15]];
+                    // 依 offsets 順序存放：第 0 個是地號中心，不能讓先回來的鄰地排到前面
                     const results = [];
                     let pending = offsets.length;
-                    offsets.forEach(([dx, dy]) => {{
+                    offsets.forEach(([dx, dy], idx) => {{
                         const [px, py] = toM(twd97x + dx, twd97y + dy);
                         const params = new URLSearchParams({{
                             f: 'json',
@@ -1129,10 +1102,10 @@ def _query_one(page: Page, district: str, section_name: str, section_code: str, 
                             .then(r => r.json())
                             .then(data => {{
                                 if (data.results && data.results.length > 0)
-                                    results.push(data.results[0].attributes);
-                                if (--pending === 0) resolve(results);
+                                    results[idx] = data.results[0].attributes;
+                                if (--pending === 0) resolve(results.filter(Boolean));
                             }})
-                            .catch(() => {{ if (--pending === 0) resolve(results); }});
+                            .catch(() => {{ if (--pending === 0) resolve(results.filter(Boolean)); }});
                     }});
                 }} catch(e) {{ resolve({{err: e.message}}); }}
             }})""")
@@ -1480,6 +1453,11 @@ def _query_slope(district: str, section_name: str, lot: str, save_pdf_to: str = 
         page.wait_for_load_state("networkidle", timeout=30000)
         time.sleep(2)
 
+        # 網站現在要填驗證碼才能查；要明講沒查到，不能讓人當成「不是山坡地」
+        if page.query_selector("#txtCaptcha"):
+            browser.close()
+            return {"error": "未查到（網站要填驗證碼），請人工查 https://wrbeochi.taichung.gov.tw/4LIDEP"}
+
         try:
             page.select_option("#ddlTown", label=district)
         except Exception:
@@ -1554,7 +1532,7 @@ def _query_slope(district: str, section_name: str, lot: str, save_pdf_to: str = 
         browser.close()
 
     if not result or not result.get("rows"):
-        return {"error": "查無山坡地資料"}
+        return {"error": "未查到（網站沒有回傳結果），不代表不是山坡地，請人工查 https://wrbeochi.taichung.gov.tw/4LIDEP"}
 
     headers = result["headers"]
     row = result["rows"][0]
@@ -2497,7 +2475,8 @@ def query_batch(queries: list, headless: bool = False) -> list:
                         if plan_area or plan_case:
                             proc_ud = subprocess.Popen([
                                 sys.executable, script_path,
-                                "--ud-worker", plan_area, plan_case, ud_save_dir, ud_file
+                                "--ud-worker", plan_area, plan_case, ud_save_dir, ud_file,
+                                u0.get("細部計畫區", "") or ""
                             ])
                         else:
                             _ud_skip_reason = f"都計分區資料缺少必要欄位（keys: {list(u0.keys())}）"
@@ -2600,7 +2579,7 @@ def query_batch(queries: list, headless: bool = False) -> list:
             # 等都計管制 PDF 完成
             ud_res = {}
             if proc_ud:
-                proc_ud.wait(timeout=90)
+                proc_ud.wait(timeout=180)
                 if os.path.exists(ud_file):
                     with open(ud_file, encoding="utf-8") as f:
                         ud_res = json.load(f)
@@ -2741,9 +2720,9 @@ def _quick_summary(texts: list, overlay: dict, gsa: dict = None, slope: dict = N
 
     # 8. 山坡地（只列「是」的欄位）
     if not slope:
-        slope_val, slope_warn = "查無資料", False
+        slope_val, slope_warn = "未查到，請人工查", True
     elif "error" in slope:
-        slope_val, slope_warn = slope["error"], False
+        slope_val, slope_warn = slope["error"], True
     else:
         data = slope.get("山坡地查詢", {})
         yes_keys = [k for k, v in data.items() if v == "是"]
@@ -3139,8 +3118,8 @@ def print_result(district: str, section_name: str, lot: str,
             print(f"  對應計畫：{ud.get('匹配計畫', '')}")
             if ud.get("匹配PDF"):
                 print(f"  PDF 檔名：{ud['匹配PDF']}")
-            if ud.get("PDF路徑"):
-                print(f"  PDF：{ud['PDF路徑']}")
+            for _path in ud.get("PDF清單", []):
+                print(f"  PDF：{_path}")
             if ud.get("匹配提醒"):
                 print(f"\033[31m  ⚠️ {ud['匹配提醒']}\033[0m")
 
@@ -3421,7 +3400,7 @@ def save_pdf(district: str, section_name: str, lot: str,
         )
         slope_html = f"<h2>山坡地查詢</h2><table>{slope_rows}</table>"
     elif slope and "error" in slope:
-        slope_html = f"<h2>山坡地查詢</h2><p>{slope['error']}</p>"
+        slope_html = f"<h2>山坡地查詢</h2><p style='color:red;font-weight:bold;'>{slope['error']}</p>"
     else:
         slope_html = ""
 
@@ -5776,8 +5755,8 @@ if __name__ == "__main__":
         sys.exit(0)
 
     if args and args[0] == "--ud-worker":
-        _, urban_plan_area, plan_case_name, save_dir, out_file = args
-        _ud_worker(urban_plan_area, plan_case_name, save_dir, out_file)
+        _, urban_plan_area, plan_case_name, save_dir, out_file = args[:5]
+        _ud_worker(urban_plan_area, plan_case_name, save_dir, out_file, args[5] if len(args) > 5 else "")
         sys.exit(0)
 
     if args and args[0] == "--lot2addr-worker":
