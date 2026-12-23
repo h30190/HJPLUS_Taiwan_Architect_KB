@@ -51,7 +51,7 @@ title: "臺中地號查詢"
 | 台灣活動斷層查詢 | https://faultgis.gsmma.gov.tw/gis/ |
 | 建築線免指地區／軍事禁限建查詢 | https://urbanline.taichung.gov.tw/Tainobl/index |
 | 文化資產查詢（開發行為涉及文化資產查詢系統） | https://culgis.taichung.gov.tw/tc/index.html |
-| 門牌地址查地籍（內政部） | https://easymap.land.moi.gov.tw/P02/Index |
+| 門牌地址查地籍（內政部） | https://easymap.moi.gov.tw/P02/Index |
 
 ## 實務應用
 輸入行政區＋地段＋地號（或直接輸入門牌地址），工具會並行連線上述網站，幾分鐘內產出一份整合報告，存到本機 `~/Desktop/查詢結果/` 底下，可直接作為基地分析簡報，或建照申請前的檢核資料附件。除了整合報告本身，查詢過程中也會一併下載地質敏感區、山坡地、活動斷層等官方 PDF 證明文件——這些正是實際送件申請建照時常需要檢附的書類，等於在基地評估階段就順便備好了一部分文件。詳細使用方式見 `taichung-land-parcel-query/SKILL.md`。

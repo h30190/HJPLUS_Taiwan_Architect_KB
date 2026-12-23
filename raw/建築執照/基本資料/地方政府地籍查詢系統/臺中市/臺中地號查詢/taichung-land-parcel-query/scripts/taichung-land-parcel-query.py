@@ -538,16 +538,18 @@ def _ud_fetch_subpage_pdfs(sub_url: str) -> list:
                 results.append((text, href))
         return results
 
-    # 先試靜態 HTTP
-    try:
-        req = _ur.Request(sub_url, headers={"User-Agent": "Mozilla/5.0"})
-        with _ur.urlopen(req, timeout=20) as r:
-            html = r.read().decode("utf-8", errors="replace")
-        results = _parse_html(html)
-        if results:
-            return results
-    except Exception:
-        pass
+    # 先試靜態 HTTP（網站偶爾短暫不穩，試兩次）
+    for _ in range(2):
+        try:
+            req = _ur.Request(sub_url, headers={"User-Agent": "Mozilla/5.0"})
+            with _ur.urlopen(req, timeout=20) as r:
+                html = r.read().decode("utf-8", errors="replace")
+            results = _parse_html(html)
+            if results:
+                return results
+            break
+        except Exception:
+            time.sleep(2)
 
     # 靜態抓不到 PDF → 改用 Playwright 等 JS 渲染
     try:
@@ -683,8 +685,19 @@ def _query_ud_pdf(urban_plan_area: str, plan_case_name: str, save_dir: str, deta
         p = urlparse(url)
         safe = urlunparse(p._replace(path=quote(p.path, safe='/'), query=quote(p.query, safe='=&')))
         req = _ur.Request(safe, headers={"User-Agent": "Mozilla/5.0"})
-        with _ur.urlopen(req, timeout=60) as r:
-            return r.read()
+        # 網站偶爾短暫不穩（連正常的檔案也會回 404），重試；也確認拿到的真的是 PDF
+        for attempt in range(3):
+            try:
+                with _ur.urlopen(req, timeout=30) as r:
+                    data = r.read()
+                if data.startswith(b"%PDF"):
+                    return data
+                err = ValueError("網站回傳的不是 PDF")
+            except Exception as e:
+                err = e
+            if attempt < 2:
+                time.sleep(2)
+        raise err
 
     base = "都市計畫土地使用管制"
     # 上次查的檔案先改名，免得這次沒查到時，舊檔被當成這次的結果
@@ -706,8 +719,11 @@ def _query_ud_pdf(urban_plan_area: str, plan_case_name: str, save_dir: str, deta
         if not links:
             return {"error": f"未查到，請人工查（{reason}）{matched_url}", "匹配計畫": matched_key}
     # 都發局網站慢，同時抓 3 份；全部到齊才存檔，不留下只有一部分的結果
-    with ThreadPoolExecutor(3) as pool:
-        contents = list(pool.map(_fetch, [url for _, url in links]))
+    try:
+        with ThreadPoolExecutor(3) as pool:
+            contents = list(pool.map(_fetch, [url for _, url in links]))
+    except Exception as e:
+        return {"error": f"未查到，請稍後再查或人工查（下載失敗：{e}）{matched_url}", "匹配計畫": matched_key}
     paths = []
     for i, data in enumerate(contents, 1):
         path = os.path.join(save_dir, f"{base}.pdf" if len(links) == 1 else f"{base}_{i}.pdf")
@@ -3613,7 +3629,7 @@ def lot_to_address(district: str, section_name: str, lot: str) -> str:
                 user_agent="Mozilla/5.0 (Linux; Android 11; Pixel 5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
             )
             page = ctx.new_page()
-            page.goto("https://easymap.land.moi.gov.tw/P02/Index")
+            page.goto("https://easymap.moi.gov.tw/P02/Index")
             page.wait_for_load_state("networkidle", timeout=30000)
             time.sleep(2)
 
@@ -3732,7 +3748,7 @@ def lot_to_address(district: str, section_name: str, lot: str) -> str:
 
 def address_to_lot(address: str) -> tuple:
     """
-    透過 easymap.land.moi.gov.tw/P02 將台中市門牌地址轉為 (district, section_name, lot_number)。
+    透過 easymap.moi.gov.tw/P02 將台中市門牌地址轉為 (district, section_name, lot_number)。
     address 範例: "西區中興街350號" 或 "台中市西區中興街350號"
     """
     district_m = re.search(r'([^\s市]+區)', address)
@@ -3768,7 +3784,7 @@ def address_to_lot(address: str) -> tuple:
             user_agent="Mozilla/5.0 (Linux; Android 11; Pixel 5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
         )
         page = ctx.new_page()
-        page.goto("https://easymap.land.moi.gov.tw/P02/Index")
+        page.goto("https://easymap.moi.gov.tw/P02/Index")
         page.wait_for_load_state("networkidle", timeout=30000)
         time.sleep(2)
 
