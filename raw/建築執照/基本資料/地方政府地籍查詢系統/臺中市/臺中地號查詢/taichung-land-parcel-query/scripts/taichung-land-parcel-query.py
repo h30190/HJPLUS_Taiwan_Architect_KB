@@ -527,7 +527,7 @@ def _ud_fetch_subpage_pdfs(sub_url: str) -> list:
 
     def _parse_html(html: str) -> list:
         results, seen = [], set()
-        for m in re.finditer(r'<a\s[^>]*href=["\']([^"\']*\.pdf)["\'][^>]*>(.*?)</a>',
+        for m in re.finditer(r'<a\s[^>]*href=(?:"|\')([^"\']*\.pdf)["\'][^>]*>(.*?)</a>',
                              html, re.DOTALL | re.IGNORECASE):
             href = m.group(1).strip()
             text = re.sub(r'<[^>]+>', '', m.group(2)).strip()
