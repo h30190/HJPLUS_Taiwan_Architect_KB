@@ -10,42 +10,27 @@ metadata:
   class: C
 ---
 
-# Adaptive Reuse Response Plan (再利用因應計畫)
+> 查核：2026-12-23 對全國法規資料庫（整編至 115/12/11）。引用前請再查現行條文。
 
-This skill covers the preparation of an Adaptive Reuse Response Plan. Under the Cultural Heritage Preservation Act, if restoring or reusing a heritage building conflicts with modern building, zoning, or fire safety codes, architects can propose alternative measures through this plan to obtain legal exemptions.
+# 因應計畫
+依據：《文化資產保存法》（115/07/01 修正）§26；《古蹟歷史建築紀念建築及聚落建築群建築管理土地使用消防安全處理辦法》（106/07/27 修正，下稱處理辦法）；《古蹟修復及再利用辦法》（115/08/05 修正）§3、§4。
+適用：古蹟、歷史建築、紀念建築、聚落建築群。
 
-## 1. Regulatory Context
+## 何時提出（處理辦法§4）
+修復或再利用適用建築、消防相關法令有困難時，所有人、使用人或管理人除修復或再利用計畫外，基於保存目標與基地環境致災風險分析提出，送主管機關核准。
 
-- **Primary Law**: Cultural Heritage Preservation Act (文資法)
-- **Target Exemptions**: Building Act (建築法), Fire Services Act (消防法), Urban Planning Law (都市計畫法), and Regional Plan Act (區域計畫法).
+## 應包括（§4 第2項）
+1. 文化資產特性、再利用適宜性分析
+2. 土地使用之因應措施
+3. 建築管理、消防安全之因應措施
+4. 結構與構造安全及承載量分析
+5. 其他使用管理之限制條件
 
-## 2. Plan Structure
+## 審查與後續
+- 主管機關會同土地使用、建築、消防主管機關審查，得排除部分或全部現行法令適用；特別限制條件應加註並由所有權人等負責執行（§5）。
+- 竣工依核准因應計畫查驗通過後許可使用；竣工書圖及因應計畫建檔（§6）。
+- 完工後管理維護查核（§7）。
+- 土地使用分區不符者得請求辦理變更，期間計畫得先行實施（§3）。
 
-The plan must explicitly detail the conflicts and the proposed alternatives:
-
-| Section | Content |
-|---------|---------|
-| Project Description | Proposed new use (e.g., converting an old residence into a restaurant). |
-| Code Conflict Analysis | Identifying specific articles in the Building Code or Fire Safety regulations that cannot be met without damaging the heritage value. |
-| Alternative Measures | Compensatory safety measures. (e.g., strict occupancy limits, independent smoke detectors, enhanced management protocols). |
-| Management Plan | Day-to-day operational safety rules. |
-
-## 3. Common Exemptions and Alternatives
-
-- **Fire Safety**: If water sprinklers cannot be installed (to avoid water damage to timber), alternative measures like early warning systems (smoke detectors) and strict ignition source control are proposed.
-- **Accessibility**: If ramps cannot be built without altering the historic facade, service alternatives (e.g., staff assistance, accessible facilities in an adjacent new building) may be proposed.
-- **Structural Safety**: Justifying the existing structural capacity based on historical performance rather than modern seismic codes, supported by structural assessment.
-
-## 4. MCP Integration
-
-Use these tools to identify the specific regulations that need to be exempted:
-
-```python
-# Search for specific building codes to reference in the exemption analysis
-taiwan-building-code_search_building_code(query="防火區劃")
-
-# Search for official interpretations regarding heritage exemptions
-taiwan-building-code_search_building_interpretations(query="古蹟 再利用 建築法")
-```
-
----
+## 實務例子（非法定內容，須經審查）
+不宜撒水時以早期警報與火源管制替代；無法設坡道時以服務替代方案。

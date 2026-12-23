@@ -1,7 +1,7 @@
 ---
 type: Skill
 name: heritage-restoration-phases
-description: "This skill should be used to understand and manage the statutory four-phase workflow for cultural heritage restoration and adaptive reuse projects in Taiwan. Covers overall phase sequencing only (修復及再利用四階段流程總覽);各階段細部操作請用 heritage-investigation(調查研究)/heritage-restoration-design(修復設計)/heritage-supervision-report(監造與工作報告書)。"
+description: "This skill should be used to understand and manage the statutory work items and procedure (plan, design, construction, supervision, working report) for cultural heritage restoration and adaptive reuse projects in Taiwan. Covers overall phase sequencing only (修復及再利用辦理事項與程序總覽);各階段細部操作請用 heritage-investigation(調查研究)/heritage-restoration-design(修復設計)/heritage-supervision-report(監造與工作報告書)。"
 license: CC-BY-SA-4.0
 compatibility: claude-code,opencode,agent-skills
 metadata:
@@ -10,38 +10,22 @@ metadata:
   class: C
 ---
 
-# Heritage Restoration Phases (Taiwan)
+> 查核：2026-12-23 對全國法規資料庫（整編至 115/12/11）。引用前請再查現行條文。
 
-## Overview
-This skill outlines the mandatory procedural phases for restoring or adapting cultural heritage (Monuments, Historic Buildings, etc.) in Taiwan. According to the "Regulations for the Restoration and Adaptive Reuse of Monuments," a restoration project MUST proceed through four distinct statutory phases to ensure the historical and cultural value is preserved.
+# 修復及再利用辦理事項與程序
+依據：《古蹟修復及再利用辦法》（115/08/05 修正）§2、§13、§14、§17–§19；《文化資產保存法》（115/07/01 修正）§24。
 
-## Execution Steps
-1. **Phase 1: Restoration and Adaptive Reuse Plan (Investigation & Research) (修復或再利用計畫 - 調查研究)**
-   - Conduct comprehensive historical research, damage assessment, and structural surveys.
-   - Establish the guiding principles for restoration and the intended adaptive reuse.
-2. **Phase 2: Restoration Design (修復設計)**
-   - Develop detailed architectural and engineering drawings based on the approved Plan from Phase 1.
-   - Integrate the Adaptive Reuse Response Plan (因應計畫) to address modern building, fire, and accessibility codes.
-3. **Phase 3: Construction Supervision (施工監造)**
-   - Supervise the construction process to ensure contractors use appropriate traditional techniques, materials, and adhere strictly to the approved design.
-4. **Phase 4: Working Report (工作報告書)**
-   - Document the entire restoration process, including any newly discovered historical artifacts, structural details uncovered during dismantling, and a complete record of the interventions made.
+## 辦理事項（§2，不是「四階段」）
+修復或再利用計畫 → 規劃設計 → 施工 → 監造 → 工作報告書，另有其他相關事項。施工與監造是兩個項目。
 
-## Technical Specifications & Requirements
+## 程序要點
+- 計畫報主管機關核准後為之，主管機關召開文化資產審議會審查（§13）。
+- 規劃設計應依核定之修復或再利用計畫（§4）。
+- 工程受主管機關指導監督，得召開諮詢或審查會議（§14）。
+- 工作報告書：進度達 50% 提期中報告，竣工後提期末報告，均送審（§17；特殊狀況經同意者除外）。
+- 古蹟整體性修復及再利用，至少於計畫擬訂、施工前兩階段辦說明會或公聽會，並於7日前公告（§18、文資法§24）。
 
-| Phase | Key Deliverables | Regulatory Requirement |
-|-------|------------------|------------------------|
-| **1. Plan (Research)** | Investigation Report, Restoration Principles | Must be approved by the cultural authority before design begins. |
-| **2. Design** | Construction Drawings, Specifications, Budget | Requires specific qualifications for the lead architect. |
-| **3. Supervision** | Inspection Records, Material Approvals | Continuous monitoring by qualified personnel. |
-| **4. Report** | Final Working Report (工作報告書) | Mandatory for project closure and archival purposes. |
+## 歷史建築、紀念建築
+歷史建築、紀念建築依修復辦法§19 準用：§9–§11 經驗資格得不予準用；§13 第2項（文資審議會）與§18（說明會）由主管機關視個案認定；其餘均準用。
 
-## Requirements & Constraints
-- Personnel leading each phase (project directors, architects, supervisors) MUST possess specific qualifications and prior experience in cultural heritage, as defined in the regulations.
-- Skipping phases or proceeding to construction without an approved Investigation & Research plan is strictly prohibited.
-
-## MCP Tool Integration Examples
-```python
-# Search for regulations related to restoration processes
-taiwan-building-code_search_building_code(query="古蹟修復及再利用辦法 工作報告書", limit=5)
-```
+細部請用 heritage-investigation、heritage-restoration-design、heritage-supervision-report。
