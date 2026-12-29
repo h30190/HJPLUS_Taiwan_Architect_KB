@@ -326,9 +326,10 @@ Values here are `unverified`, so no row returns ERROR.
 - Sources: review regulations amended 2020-07-17; Labor Inspection Act amended 2020-06-10; guidelines
   dated 2024-01-18.
 - Transcribed: 2026-12-22 from law.moj.gov.tw and laws.mol.gov.tw. The annexes of the guidelines are cited
-  from the agency's own approved PDF on osha.gov.tw; the first draft used a private mirror
-  (rootlaw.com.tw) for annexes 1, 4 and 6, and that mirror is no longer a source of this skill. The old
-  thresholds are cited from the §2 historical text on law.moj.gov.tw.
+  from the agency's own approved PDF on osha.gov.tw, read 2026-12-29; the first draft used a private
+  mirror (rootlaw.com.tw) for annexes 1, 4 and 6, and that mirror is no longer a source of this skill.
+  The old thresholds are cited from the §2 historical text on law.moj.gov.tw, read 2026-12-29, and the
+  amendment history of the construction safety standards was read the same day.
 - Volatility: MEDIUM. §2 is the most-amended article of the regulations — four times in the last decade
   (2015-08-04, 2016-08-11, 2017-12-01, 2020-07-17) and earlier in 2002, 2005 and 2012.
 
@@ -366,8 +367,8 @@ taiwan-building-code_search_building_interpretations(query="屋頂突出物 高�
 [^labor-inspection-act]: 勞動檢查法 §26、§34，全國法規資料庫，查證日期 2026-12-22。
 [^review-regulations]: 危險性工作場所審查及檢查辦法 §2、§4、§17～§20，全國法規資料庫，查證日期 2026-12-22。
 [^review-guidelines]: 勞動檢查機構辦理丁類危險性工作場所審查注意事項，勞動部勞動法令查詢系統，查證日期 2026-12-22。
-[^review-guidelines-annexes]: 同上注意事項附件一至附件六，勞動部職業安全衛生署核定版 PDF。
-[^review-regulations-old]: 危險性工作場所審查及檢查辦法 §2，105.08.11 發布之歷史條文（106.12.01 修正前），全國法規資料庫。
+[^review-guidelines-annexes]: 同上注意事項附件一至附件六，勞動部職業安全衛生署核定版 PDF，查證日期 2026-12-29。
+[^review-regulations-old]: 危險性工作場所審查及檢查辦法 §2，105.08.11 發布之歷史條文（106.12.01 修正前），全國法規資料庫，查證日期 2026-12-29。
 [^btr-dc]: 建築技術規則建築設計施工編 §1 第 9 款、第 10 款，全國法規資料庫，查證日期 2026-12-22。
-[^construction-safety-standards]: 營造安全衛生設施標準 §40、§131，全國法規資料庫，查證日期 2026-12-22。
+[^construction-safety-standards]: 營造安全衛生設施標準 §40、§131，全國法規資料庫，查證日期 2026-12-22；沿革與 115.06.30 修正範圍查證日期 2026-12-29。
 [^firm-class-d-records]: 營造廠內部丁類送審往來文件，已去識別化、不公開；屬實務慣例而非成文規定，整理日期 2026-12-22。
