@@ -18,9 +18,13 @@ sources:
     title: 勞動檢查機構辦理丁類危險性工作場所審查注意事項
     last_modified: 2024-01-18
   - id: review-guidelines-annexes
-    resource: https://www.rootlaw.com.tw/LawArticle.aspx?LawID=A040290071015300-1130118
-    title: 同上注意事項之附件一、四、六（植根法律網轉載）
+    resource: https://www.osha.gov.tw/48110/48713/48733/133652
+    title: 同上注意事項核定版 PDF（勞動部職業安全衛生署，含公文、修正總說明及附件一至附件六全文）
     last_modified: 2024-01-18
+  - id: review-regulations-old
+    resource: https://law.moj.gov.tw/LawClass/LawOldVer.aspx?pcode=N0070019&lnndate=20160811&lser=001
+    title: 危險性工作場所審查及檢查辦法 §2 歷史條文（105.08.11 發布版，即 106.12.01 修正前之舊門檻）
+    last_modified: 2016-08-11
   - id: btr-dc
     resource: https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0070115
     title: 建築技術規則建築設計施工編（§1 第 9 款、第 10 款）
@@ -138,6 +142,10 @@ operation in the review guidelines, **not** the day the building reaches the thr
 | Support drawings below material storage | ✓ | ✓ | ✓ |
 | Formwork removal schedule | ✓ | ✓ | ✓ |
 
+Annex 1 names that fourth row two ways, and the checklist is ticked against its own wording: 「放置材料地點
+下方支撐施工圖說」 for a building ≥ 80 m (5.1(4)), and 「放置**模板**材料地點下方支撐施工圖說」 for deep
+excavation (5.5(4)) and high shoring (5.6(2)).
+
 **Signatories**: the safety assessor (施工安全評估人員), plus the full-time engineer (專任工程人員), a relevant
 licensed professional engineer or a practicing architect. The latter group signs only for safety
 facilities that involve professional engineering.
@@ -159,9 +167,25 @@ meeting. BIM may support the briefing (guideline 4.2).
 |---|---|
 | Outcome | 合格 (approved), 補正再審 (correct and review again) or 不合格 (rejected) — guideline 4.5 |
 | Staged filing | Allowed for complex, long or variable works **after the agency agrees** (§17). File each stage before its work starts |
-| Method change | Re-assess the changed part, take preventive measures, update both documents and keep records (§20). Annex 6 examples: bottom-up ↔ top-down, diaphragm wall ↔ piles, internal bracing ↔ ground anchors |
+| Method change | Re-assess the changed part, take preventive measures, update both documents and keep records (§20). For what counts as a change of a main sub-work method, see the Annex 6 table below |
 | Employer replaced | Re-assess and apply, or assume the approval in writing with a transfer letter from the original applicant (guideline 2.2) |
 | Not built as approved | Approval may be repealed (廢止). False documents lead to revocation (撤銷) — guideline 4.7 |
+
+**Annex 6 — changes of a main sub-work method** (變更主要分項工程施工方法例示表). Each group lists methods
+that count as a change when swapped for one another (互為變更):[^review-guidelines-annexes]
+
+| Main sub-work | Methods that count as a change when swapped |
+|---|---|
+| 一、開挖擋土工程 — 開挖方法 | 邊坡式開挖 ↔ 擋土式開挖 |
+| 一、開挖擋土工程 — 擋土方法 | 兵樁（含鋼軌、H 型鋼）、鋼鈑樁、預壘排樁、鑽掘排樁、手掘式排樁、連續壁 |
+| 一、開挖擋土工程 — 支撐方法 | 內撐式支撐設施（H 型鋼） ↔ 背拉式支撐設施（地錨） |
+| 二、結構體工程 — 構築方法 | 順築工法（順打）、逆築工法（逆打）、雙順打工法 |
+| 三、橋梁上部結構工程 | 鋼梁吊裝、預鑄梁吊裝、預鑄節塊、場撐箱梁、支撐先進、平衡懸臂、節塊推進、預鑄斜撐版配合場鑄箱型梁 |
+| 四、隧道開挖工程 — 開挖方法 | 鑽炸法（D&B）、破碎機或旋頭削掘機開挖、全斷面隧道鑽掘機（TBM） |
+| 五、其他 | 經中央主管機關指定公告者 |
+
+Note the groups are wider than the three pairs usually quoted: 擋土方法 covers six methods, not just
+連續壁 ↔ 排樁, and 構築方法 includes 雙順打工法 beside 順打 and 逆打.
 
 ## Section 6: Field Experience (practice, not law)
 
@@ -249,8 +273,21 @@ Result: Class D through threshold 5. Guide trench work planned for 2027-05-10 �
 ### Pitfall: quoting the old thresholds
 - **Severity**: 🔴 rejection risk
 - **When it bites**: reusing an old plan or an old online manual
-- **Wrong**: 50 m building, 15 m excavation, 100 m² shoring (2015 edition of the guidelines)
+- **Wrong**: 50 m building, 15 m excavation, 100 m² shoring
 - **Right**: 80 m, 18 m, 330 m² (review regulations §2)
+- The old numbers are §2 itself as it stood **before the 2017-12-01 amendment**, not just an old manual.
+  Four of the six thresholds changed, and two carried extra conditions that no longer
+  exist:[^review-regulations-old]
+
+| Threshold | Before 2017-12-01 (promulgated 2016-08-11) | Now (2020-07-17) |
+|---|---|---|
+| Building | height ≥ 50 m | height ≥ 80 m |
+| Bridge | pier-centre spacing ≥ 50 m, one criterion | single span ≥ 75 m, or multi-span ≥ 50 m |
+| Excavation | depth ≥ 15 m **or a basement of 4 storeys or more**, and area ≥ 500 m² | depth ≥ 18 m and area ≥ 500 m² |
+| Shoring | height ≥ 7 m, area ≥ 100 m², **and ≥ 60% of that floor's shoring area** | height ≥ 7 m and area ≥ 330 m² |
+
+The dropped 「地下室四層以上」 and 「佔該層 60% 以上」 are what make an old screening note read as if it used
+different arithmetic. Compressed air and tunnels were not changed.
 
 ### Pitfall: using raft level as excavation depth
 - **Severity**: 🔴 rejection risk
@@ -266,6 +303,10 @@ Result: Class D through threshold 5. Guide trench work planned for 2027-05-10 �
   threshold in the text (§40). Shoring that does not meet both 7 m and 330 m² may be designed by an
   assigned person, but still needs signed calculations and drawings
   (§131)[^construction-safety-standards]
+- **Both articles are in force now.** The standards carry a pending effective date, which reads as if they
+  were not: the 2026-06-30 amendment changed §3, §6, §17, §173-1 and §174, added §11-2 and deleted §18-1,
+  and of these only **§11-2** waits until 2027-07-01. §40 and §131 were untouched by it — their current
+  text dates from the 2021-01-06 amendment
 
 ## AI Design Check Table
 
@@ -284,9 +325,12 @@ Values here are `unverified`, so no row returns ERROR.
 
 - Sources: review regulations amended 2020-07-17; Labor Inspection Act amended 2020-06-10; guidelines
   dated 2024-01-18.
-- Transcribed: 2026-12-22 from law.moj.gov.tw and laws.mol.gov.tw. Annexes 1, 4 and 6 of the guidelines were
-  read on a private mirror (rootlaw.com.tw).
-- Volatility: MEDIUM. §2 was amended in 2015, 2016, 2017 and 2020.
+- Transcribed: 2026-12-22 from law.moj.gov.tw and laws.mol.gov.tw. The annexes of the guidelines are cited
+  from the agency's own approved PDF on osha.gov.tw; the first draft used a private mirror
+  (rootlaw.com.tw) for annexes 1, 4 and 6, and that mirror is no longer a source of this skill. The old
+  thresholds are cited from the §2 historical text on law.moj.gov.tw.
+- Volatility: MEDIUM. §2 is the most-amended article of the regulations — four times in the last decade
+  (2015-08-04, 2016-08-11, 2017-12-01, 2020-07-17) and earlier in 2002, 2005 and 2012.
 
 ## To Verify
 
@@ -322,7 +366,8 @@ taiwan-building-code_search_building_interpretations(query="屋頂突出物 高�
 [^labor-inspection-act]: 勞動檢查法 §26、§34，全國法規資料庫，查證日期 2026-12-22。
 [^review-regulations]: 危險性工作場所審查及檢查辦法 §2、§4、§17～§20，全國法規資料庫，查證日期 2026-12-22。
 [^review-guidelines]: 勞動檢查機構辦理丁類危險性工作場所審查注意事項，勞動部勞動法令查詢系統，查證日期 2026-12-22。
-[^review-guidelines-annexes]: 同上注意事項附件一、四、六，植根法律網，查證日期 2026-12-22。
+[^review-guidelines-annexes]: 同上注意事項附件一至附件六，勞動部職業安全衛生署核定版 PDF。
+[^review-regulations-old]: 危險性工作場所審查及檢查辦法 §2，105.08.11 發布之歷史條文（106.12.01 修正前），全國法規資料庫。
 [^btr-dc]: 建築技術規則建築設計施工編 §1 第 9 款、第 10 款，全國法規資料庫，查證日期 2026-12-22。
 [^construction-safety-standards]: 營造安全衛生設施標準 §40、§131，全國法規資料庫，查證日期 2026-12-22。
 [^firm-class-d-records]: 營造廠內部丁類送審往來文件，已去識別化、不公開；屬實務慣例而非成文規定，整理日期 2026-12-22。
